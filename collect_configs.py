@@ -8,11 +8,6 @@ on:
 permissions:
   contents: write
 
-# aynı anda iki çalışma birbirinin push'unu bozmasın
-concurrency:
-  group: vpn-collect
-  cancel-in-progress: false
-
 jobs:
   collect:
     runs-on: ubuntu-latest
@@ -21,7 +16,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Python kur
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v4
         with:
           python-version: '3.11'
 
@@ -33,13 +28,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python collect_configs.py
 
-      - name: Temizle
-        run: python temizle.py configs*.txt
 
       - name: Kaydet
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -f configs*.txt
-          git diff --staged --quiet || git commit -m "Guncellendi - $(date)"
+          git add -f configs.txt configs_*.txt
+          git commit -m "Guncellendi - $(date)" || echo "No changes"
           git push
